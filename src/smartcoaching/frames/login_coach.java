@@ -164,7 +164,7 @@ public class login_coach extends javax.swing.JFrame {
 
         jComboBox1.setFont(new java.awt.Font("Serif", 0, 12)); // NOI18N
         jComboBox1.setForeground(new java.awt.Color(102, 102, 102));
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Specialization", "Yoga", "Sports", "Life" }));
+        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Specialization", "Yoga", "Sports", "Life", "Cross Fit" }));
         getContentPane().add(jComboBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 490, 130, -1));
 
         jLabel4.setFont(new java.awt.Font("Serif", 1, 36)); // NOI18N

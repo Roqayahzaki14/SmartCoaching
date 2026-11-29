@@ -169,11 +169,12 @@
           <Color blue="66" green="66" red="66" type="rgb"/>
         </Property>
         <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-          <StringArray count="4">
+          <StringArray count="5">
             <StringItem index="0" value="Specialization"/>
             <StringItem index="1" value="Yoga"/>
             <StringItem index="2" value="Sports"/>
             <StringItem index="3" value="Life"/>
+            <StringItem index="4" value="Cross Fit"/>
           </StringArray>
         </Property>
       </Properties>
