@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package smartcoaching.frames;
+
 import java.awt.*;
 
 /**
@@ -10,7 +11,7 @@ import java.awt.*;
  * @author roqayahzaki
  */
 public class loginFrame extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(loginFrame.class.getName());
 
     /**
@@ -19,8 +20,90 @@ public class loginFrame extends javax.swing.JFrame {
     public loginFrame() {
         initComponents();
         this.getContentPane().setBackground(new Color(250, 245, 241));
-        emailField.setLabelText("ali");
-        
+        emailField.setLabelText("Email");
+        javax.swing.JLabel backArrow = new javax.swing.JLabel();
+
+        javax.swing.ImageIcon arrowIcon = new javax.swing.ImageIcon(
+                getClass().getResource("/images/rightArrow.png"));
+
+        java.awt.image.BufferedImage flipped
+                = new java.awt.image.BufferedImage(
+                        50, 40, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+
+        Graphics2D g = flipped.createGraphics();
+        g.drawImage(arrowIcon.getImage(), 50, 0, -50, 40, null);
+        g.dispose();
+
+        backArrow.setIcon(new javax.swing.ImageIcon(flipped));
+
+        backArrow.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        jPanel2.add(backArrow,
+                new org.netbeans.lib.awtextra.AbsoluteConstraints(
+                        10, 10, 70, 50));
+
+        jPanel2.setComponentZOrder(backArrow, 0);
+
+        backArrow.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                new WelcomeFrame().setVisible(true);
+                dispose();
+            }
+        });
+        emailPanel1.remove(myTextFeild2);
+
+        javax.swing.JPasswordField passwordField
+                = new javax.swing.JPasswordField();
+
+        passwordField.setPreferredSize(new Dimension(200, 47));
+        passwordField.setBackground(new Color(250, 245, 241));
+        passwordField.setEchoChar('*');
+
+        passwordField.setBorder(
+                javax.swing.BorderFactory.createMatteBorder(
+                        0, 0, 1, 0, new Color(150, 150, 150)
+                )
+        );
+
+        passwordField.setText("Password");
+
+        smartcoaching.logic.HintText.install(
+                passwordField, "Password");
+
+        emailPanel1.add(passwordField);
+        emailPanel1.revalidate();
+        emailPanel1.repaint();
+
+        javax.swing.JButton loginButton
+                = new javax.swing.JButton("Login");
+
+        loginButton.setBackground(new Color(130, 170, 130));
+        loginButton.setForeground(Color.WHITE);
+
+        jPanel2.add(loginButton,
+                new org.netbeans.lib.awtextra.AbsoluteConstraints(
+                        340, 490, 120, 35));
+
+        jPanel2.setComponentZOrder(loginButton, 0);
+
+        loginButton.addActionListener(evt -> {
+
+            smartcoaching.logic.LoginService service
+                    = new smartcoaching.logic.LoginService(
+                            new smartcoaching.logic.UserDAO());
+
+            smartcoaching.logic.LoginService.Result result
+                    = service.login(
+                            emailField.getText(),
+                            smartcoaching.logic.HintText.rawValue(passwordField)
+                    );
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, result.message
+            );
+        });
+
     }
 
     /**
