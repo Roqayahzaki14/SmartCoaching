@@ -37,6 +37,7 @@ public class login_coach extends javax.swing.JFrame {
             }
         });
         styleArrowLabel();
+                smartcoaching.logic.CoachSignUp.attach(this, jTextField2, jTextField3, jTextField4, jTextField5, jTextField6, jTextField7, jComboBox1, jButton1);
     }
     private void styleArrowLabel() {
         int labelW = jLabel3.getWidth() > 0 ? jLabel3.getWidth() : jLabel3.getPreferredSize().width;

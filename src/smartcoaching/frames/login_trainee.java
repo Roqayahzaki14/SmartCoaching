@@ -29,6 +29,7 @@ public class login_trainee extends javax.swing.JFrame {
             }
         });
         styleArrowLabel();
+                smartcoaching.logic.TraineeSignUp.attach(this, name, jTextField1, email, password, confirmPass, jComboBox1, jComboBox2, jComboBox3, jRadioButton1, jRadioButton2, jButton1);
     }
     private void styleArrowLabel() {
         int labelW = jLabel1.getWidth() > 0 ? jLabel1.getWidth() : jLabel1.getPreferredSize().width;
