@@ -126,7 +126,7 @@ public class login_coach extends javax.swing.JFrame {
         getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 50, 210, 30));
         jLabel2.getAccessibleContext().setAccessibleName("welcome icon");
 
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/rightArrow.png"))); // NOI18N
+        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/leftArrow.png"))); // NOI18N
         getContentPane().add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 70, 50));
 
         jTextField2.setFont(new java.awt.Font("Serif", 0, 12)); // NOI18N

@@ -6,14 +6,14 @@ package smartcoaching.frames;
 
 import java.awt.*;
 import javax.swing.*;
-
+import java.util.logging.*;
 /**
  *
  * @author roqayahzaki
  */
 public class AccountTypeFrame extends javax.swing.JFrame {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AccountTypeFrame.class.getName());
+    private static final Logger logger = Logger.getLogger(AccountTypeFrame.class.getName());
 
     /**
      * Creates new form AccountTypeFrame
