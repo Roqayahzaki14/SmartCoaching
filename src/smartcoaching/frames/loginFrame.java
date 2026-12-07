@@ -99,9 +99,24 @@ public class loginFrame extends javax.swing.JFrame {
                             smartcoaching.logic.HintText.rawValue(passwordField)
                     );
 
-            javax.swing.JOptionPane.showMessageDialog(
-                    this, result.message
-            );
+            if (result.success) {
+
+                if ("TRAINEE".equals(result.user.getRole())) {
+
+                    new TraineeAccountFrame(
+                            result.user.getId()).setVisible(true);
+
+                    dispose();
+
+                } else {
+                    javax.swing.JOptionPane.showMessageDialog(
+                            this, result.message);
+                }
+
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, result.message);
+            }
         });
 
     }
