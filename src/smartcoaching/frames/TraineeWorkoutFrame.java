@@ -71,6 +71,8 @@ public class TraineeWorkoutFrame extends JFrame {
 
         back.addActionListener(e -> dispose());
         JButton download = new JButton("Download PDF");
+        download.setIcon(new ImageIcon(getClass().getResource("/images/download.png")));
+        download.setIconTextGap(10);
         download.setBackground(green);
         download.setForeground(Color.WHITE);
         download.setFocusPainted(false);
