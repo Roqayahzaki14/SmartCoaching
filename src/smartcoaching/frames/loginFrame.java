@@ -167,7 +167,7 @@ public class loginFrame extends JFrame {
 
                 if ("TRAINEE".equals(result.user.getRole())) {
 
-                    new TraineeAccountFrame(
+                    new TraineeAccount(
                             result.user.getId()).setVisible(true);
 
                     dispose();
