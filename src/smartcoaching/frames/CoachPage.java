@@ -1,8 +1,13 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
+
 package smartcoaching.frames;
+import components.HeaderOfSideBar;
+import javaswingdev.drawer.DrawerController;
+import java.awt.Color;
+import javaswingdev.drawer.Drawer;
+import javaswingdev.drawer.DrawerItem;
+import javaswingdev.drawer.EventDrawer;
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
 
 /**
  *
@@ -11,12 +16,36 @@ package smartcoaching.frames;
 public class CoachPage extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(CoachPage.class.getName());
-
+    private final Color beige = new Color(250, 245, 241);
+    private final Color green = new Color(101, 116, 81);
+    private final Color darkGreen = new Color(57, 69, 46);
+    private DrawerController drawer;
     /**
      * Creates new form CoachPage
      */
     public CoachPage() {
         initComponents();
+        
+        //creating a controller that controls the opening and closing of a Drawer (side menu).
+        drawer = Drawer.newDrawer(this)
+                .drawerBackground(darkGreen)
+                .header(new HeaderOfSideBar())
+                .separator(2, beige)
+                .space(15)
+                .addChild(new DrawerItem("Personal Information").icon(new ImageIcon(getClass().getResource("/images/sideBarIcons/userIcon.png"))).build())
+                .addChild(new DrawerItem("Statistics").icon(new ImageIcon(getClass().getResource("/images/sideBarIcons/statisticsIcon.png"))).build())
+                .addChild(new DrawerItem("Design Tool").icon(new ImageIcon(getClass().getResource("/images/sideBarIcons/toolIcon.png"))).build())
+                .addChild(new DrawerItem("Plans").icon(new ImageIcon(getClass().getResource("/images/sideBarIcons/myPlansIcon.png"))).build())
+                .addChild(new DrawerItem("Market").icon(new ImageIcon(getClass().getResource("/images/sideBarIcons/shopIcon.png"))).build())
+                .addFooter(new DrawerItem("Logout").icon(new ImageIcon(getClass().getResource("/images/sideBarIcons/logoutIcon.png"))).build())
+                .event(new EventDrawer(){
+            @Override
+            public void selected(int index, DrawerItem item) {
+                System.out.println(index);
+            }
+                    
+                })
+                .build();
     }
 
     /**
@@ -28,20 +57,61 @@ public class CoachPage extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jPanel1 = new javax.swing.JPanel();
+        menu = new javax.swing.JButton();
+        jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setPreferredSize(new java.awt.Dimension(820, 650));
-        getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jPanel1.setBackground(new java.awt.Color(250, 245, 241));
-        jPanel1.setSize(new java.awt.Dimension(820, 650));
-        jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));
+        menu.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        menu.setText("III");
+        menu.addActionListener(this::menuActionPerformed);
+
+        jLabel1.setFont(new java.awt.Font("Herculanum", 3, 8)); // NOI18N
+        jLabel1.setText("jLabel1");
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(menu, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(335, 335, 335)
+                        .addComponent(jLabel1)))
+                .addContainerGap(458, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(menu, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(68, 68, 68)
+                .addComponent(jLabel1)
+                .addContainerGap(555, Short.MAX_VALUE))
+        );
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void menuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_menuActionPerformed
+        /*make that button as a toggle button, if the sideBar is opened currently,
+        then close it when this button pressed, and vice versa*/
+        
+        if(drawer.isShow()){
+            drawer.hide();
+        }
+        else{
+            drawer.show();
+        }
+    }//GEN-LAST:event_menuActionPerformed
+
+    
+    
     /**
      * @param args the command line arguments
      */
@@ -64,10 +134,13 @@ public class CoachPage extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
+        
+        
         java.awt.EventQueue.invokeLater(() -> new CoachPage().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JPanel jPanel1;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JButton menu;
     // End of variables declaration//GEN-END:variables
 }
