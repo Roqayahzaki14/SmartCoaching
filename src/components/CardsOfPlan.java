@@ -4,6 +4,17 @@
  */
 package components;
 
+import java.awt.Desktop;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.net.URI;
+import java.net.URL;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
+import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
+import smartcoaching.logic.Exercise;
+
 /**
  *
  * @author roqayahzaki
@@ -13,9 +24,78 @@ public class CardsOfPlan extends javax.swing.JPanel {
     /**
      * Creates new form CardsOfPlan
      */
+    
+    private Exercise exercise; 
+    
     public CardsOfPlan() {
         initComponents();
+        
+        youtubeLink.addActionListener(e -> openTutorial());
+        removeBtn.addActionListener(e -> clear());
+        clear();
     }
+    
+    
+    public boolean isEmpty()         { return exercise == null; }
+    public Exercise getExercise()    { return exercise; }
+    public int getSets() { return Integer.parseInt((String) sets.getSelectedItem()); }
+    public int getReps() { return Integer.parseInt((String) reps.getSelectedItem()); }
+
+    public void setExercise(Exercise ex) {
+        this.exercise = ex;
+        exerciseName.setText(ex.getName());
+        muscleGroup.setText(ex.getMuscleGroup());
+        sets.setSelectedIndex(2);   // default 3 sets
+        reps.setSelectedIndex(9);   // default 10 reps
+        setControlsEnabled(true);
+        loadImage(ex.getImageUrl());
+    }
+
+    public void clear() {
+        exercise = null;
+        exerciseName.setText("Empty slot");
+        muscleGroup.setText("");
+        exerciseImage.setIcon(null);
+        setControlsEnabled(false);
+    }
+
+    private void setControlsEnabled(boolean on) {
+        sets.setEnabled(on);
+        reps.setEnabled(on);
+        youtubeLink.setEnabled(on);
+        removeBtn.setEnabled(on);
+    }
+
+    private void openTutorial() {
+        if (exercise == null || exercise.getVideoUrl() == null) return;
+        try {
+            Desktop.getDesktop().browse(new URI(exercise.getVideoUrl()));
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Could not open the video link.");
+        }
+    }
+
+    private void loadImage(String url) {
+        exerciseImage.setIcon(null);
+        if (url == null || url.isBlank()) return;
+        final Exercise current = exercise;
+        new SwingWorker<ImageIcon, Void>() {
+            @Override protected ImageIcon doInBackground() throws Exception {
+                BufferedImage img = ImageIO.read(new URL(url));
+                if (img == null) return null;
+                double ratio = Math.min(150.0 / img.getWidth(), 66.0 / img.getHeight());
+                Image scaled = img.getScaledInstance(
+                        (int) (img.getWidth() * ratio), (int) (img.getHeight() * ratio), Image.SCALE_SMOOTH);
+                return new ImageIcon(scaled);
+            }
+            @Override protected void done() {
+                try {
+                    if (exercise == current) exerciseImage.setIcon(get());  // ignore if card changed meanwhile
+                } catch (Exception ignored) { }   // bad URL: leave the grey box
+            }
+        }.execute();
+    }
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -110,6 +190,10 @@ public class CardsOfPlan extends javax.swing.JPanel {
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(removeBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(19, 19, 19))
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -129,10 +213,6 @@ public class CardsOfPlan extends javax.swing.JPanel {
                             .addComponent(youtubeLink))
                         .addGap(0, 0, Short.MAX_VALUE)))
                 .addContainerGap())
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(removeBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(19, 19, 19))
         );
 
         add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));

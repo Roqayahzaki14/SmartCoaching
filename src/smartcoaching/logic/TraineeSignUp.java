@@ -1,6 +1,7 @@
 package smartcoaching.logic;
 
 import java.util.List;
+import smartcoaching.frames.loginFrame;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
@@ -80,7 +81,8 @@ public class TraineeSignUp {
 
                 JOptionPane.showMessageDialog(frame,
                         "Account created successfully!");
-
+new loginFrame().setVisible(true);
+frame.dispose();
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(frame, "Registration failed: " + e.getMessage());
             }
