@@ -1,6 +1,7 @@
 
 package smartcoaching.frames;
 import components.HeaderOfSideBar;
+import java.awt.CardLayout;
 import javaswingdev.drawer.DrawerController;
 import java.awt.Color;
 import javaswingdev.drawer.Drawer;
@@ -8,6 +9,11 @@ import javaswingdev.drawer.DrawerItem;
 import javaswingdev.drawer.EventDrawer;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
+import panelsOfCoachPage.DesignToolPanel;
+import panelsOfCoachPage.MarketPanel;
+import panelsOfCoachPage.MyPlansPanel;
+import panelsOfCoachPage.PersonalInfoPanel;
+import panelsOfCoachPage.StatisticsPanel;
 
 /**
  *
@@ -25,7 +31,17 @@ public class CoachPage extends javax.swing.JFrame {
      */
     public CoachPage() {
         initComponents();
+
+        CardLayout cardLayout = new CardLayout();
+        contentPanel.setLayout(cardLayout);
         
+        
+        contentPanel.add(new PersonalInfoPanel(), "PersonalInfo");
+        contentPanel.add(new StatisticsPanel(), "Statistics");
+        contentPanel.add(new DesignToolPanel(), "DesignTool");
+        contentPanel.add(new MyPlansPanel(), "MyPlans");
+        contentPanel.add(new MarketPanel(), "Market");
+    
         //creating a controller that controls the opening and closing of a Drawer (side menu).
         drawer = Drawer.newDrawer(this)
                 .drawerBackground(darkGreen)
@@ -41,11 +57,43 @@ public class CoachPage extends javax.swing.JFrame {
                 .event(new EventDrawer(){
             @Override
             public void selected(int index, DrawerItem item) {
-                System.out.println(index);
+                
+                switch (index) {
+                    case 0:
+                            cardLayout.show(contentPanel, "PersonalInfo");
+                        break;
+
+                    case 1:
+                            cardLayout.show(contentPanel, "Statistics");
+                        break;
+
+                    case 2:
+                            cardLayout.show(contentPanel, "DesignTool");
+                        break;
+
+                    case 3:
+                            cardLayout.show(contentPanel, "MyPlans");
+                        break;
+
+                    case 4:
+                            cardLayout.show(contentPanel, "Market");
+                        break;
+    }
+
+    drawer.hide();
             }
                     
                 })
                 .build();
+        
+        
+        
+        //changing Jpanel of content based on selected menu
+        
+        
+        
+        
+    
     }
 
     /**
@@ -57,41 +105,61 @@ public class CoachPage extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        mainPanel = new javax.swing.JPanel();
+        headerPanel = new javax.swing.JPanel();
         menu = new javax.swing.JButton();
-        jLabel1 = new javax.swing.JLabel();
+        contentPanel = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setMinimumSize(new java.awt.Dimension(820, 650));
         setPreferredSize(new java.awt.Dimension(820, 650));
 
+        mainPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        headerPanel.setBackground(new java.awt.Color(250, 245, 241));
+
+        menu.setBackground(new java.awt.Color(250, 245, 241));
         menu.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
-        menu.setText("III");
+        menu.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/sideBarIcons/greenMenuIcon.png"))); // NOI18N
+        menu.setBorderPainted(false);
+        menu.setContentAreaFilled(false);
+        menu.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        menu.setFocusPainted(false);
         menu.addActionListener(this::menuActionPerformed);
 
-        jLabel1.setFont(new java.awt.Font("Herculanum", 3, 8)); // NOI18N
-        jLabel1.setText("jLabel1");
+        javax.swing.GroupLayout headerPanelLayout = new javax.swing.GroupLayout(headerPanel);
+        headerPanel.setLayout(headerPanelLayout);
+        headerPanelLayout.setHorizontalGroup(
+            headerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(headerPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(menu, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(750, Short.MAX_VALUE))
+        );
+        headerPanelLayout.setVerticalGroup(
+            headerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, headerPanelLayout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(menu, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(4, 4, 4))
+        );
+
+        mainPanel.add(headerPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 820, 70));
+
+        contentPanel.setBackground(new java.awt.Color(245, 242, 233));
+        contentPanel.setPreferredSize(new java.awt.Dimension(820, 520));
+        contentPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+        mainPanel.add(contentPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 70, 820, 560));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(menu, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(335, 335, 335)
-                        .addComponent(jLabel1)))
-                .addContainerGap(458, Short.MAX_VALUE))
+            .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(menu, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(68, 68, 68)
-                .addComponent(jLabel1)
-                .addContainerGap(555, Short.MAX_VALUE))
+            .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();
@@ -140,7 +208,9 @@ public class CoachPage extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel jLabel1;
+    private javax.swing.JPanel contentPanel;
+    private javax.swing.JPanel headerPanel;
+    private javax.swing.JPanel mainPanel;
     private javax.swing.JButton menu;
     // End of variables declaration//GEN-END:variables
 }
