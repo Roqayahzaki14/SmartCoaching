@@ -231,18 +231,56 @@ public class TraineeSearchPlans extends JFrame {
         return accepted[0];
     }
 
-    private void buyPlan(long id, String name, String price) {
-        if (!showCheckout(name, price)) {
+ private void buyPlan(long id, String name, String price) {
+   String[] options = {"PayPal", "Cancel"};
+    int action = JOptionPane.showOptionDialog(
+            this, "Select payment mode.", "Payment",
+            JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+            null, options, options[1]);
+
+  
+    if (action != 0 || !showCheckout(name, price)) {
+        return;
+    }
+
+    Payment payment = new Payment();
+    try {
+        if (!payment.saveTestPurchase(traineeId, id)) {
+            JOptionPane.showMessageDialog(this, "Plan already purchased or unavailable.");
             return;
         }
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, "Unable to save practice purchase.");
+        return;
+    }
 
-        Payment payment = new Payment();
+    new TraineePurchases(traineeId).setVisible(true);
+    dispose();
 
+    try {
+        payment.openPayPal();
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null,
+                "Practice purchase saved, but PayPal could not open.");
+    }
+}
+    private void savePracticePurchase(long id) {
+        int choice = JOptionPane.showConfirmDialog(this,
+                "Save a practice purchase? No real charges.",
+                "Practice Purchase", JOptionPane.YES_NO_OPTION);
+        if (choice != JOptionPane.YES_OPTION) {
+            return;
+        }
         try {
-            payment.openPayPal();
+            Payment payment = new Payment();
+            if (payment.saveTestPurchase(traineeId, id)) {
+                new TraineePurchases(traineeId).setVisible(true);
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(this, "Plan already purchased or unavailable.");
+            }
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this,
-                    "Unable to open PayPal.");
+            JOptionPane.showMessageDialog(this, "Unable to save practice purchase.");
         }
     }
 
