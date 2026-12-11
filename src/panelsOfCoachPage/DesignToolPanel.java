@@ -1,8 +1,20 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
+
 package panelsOfCoachPage;
+
+import components.CardsOfPlan;
+import smartcoaching.logic.Exercise;
+import smartcoaching.DBConnection;
+import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.DefaultListModel;
+import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 /**
  *
@@ -13,9 +25,65 @@ public class DesignToolPanel extends javax.swing.JPanel {
     /**
      * Creates new form ToolPanel
      */
+    
+    private final DefaultListModel<Exercise> exerciseModel = new DefaultListModel<>();
+    private final List<Exercise> allExercises = new ArrayList<>();
+    
     public DesignToolPanel() {
         initComponents();
+        
+        exerciseList.setModel(exerciseModel); 
+        loadExercises();
+        fillCategoryFilter();
+        applyFilter();
+
+//    categoryFilter.addActionListener(e -> applyFilter());
+//    searchExercise.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+//        public void insertUpdate(javax.swing.event.DocumentEvent e)  { applyFilter(); }
+//        public void removeUpdate(javax.swing.event.DocumentEvent e)  { applyFilter(); }
+//        public void changedUpdate(javax.swing.event.DocumentEvent e) { applyFilter(); }
+//    });
+}
+
+private void fillCategoryFilter() {
+    categoryFilter.removeAllItems();
+    categoryFilter.addItem("All");
+    allExercises.stream()
+        .map(Exercise::getMuscleGroup)
+        .distinct().sorted()
+        .forEach(categoryFilter::addItem);
+}
+
+private void applyFilter() {
+    String group = (String) categoryFilter.getSelectedItem();
+    String text = searchExercise.getText().trim().toLowerCase();
+
+    exerciseModel.clear();
+    for (Exercise ex : allExercises) {
+        boolean groupOk = group == null || group.equals("All")
+                || ex.getMuscleGroup().equalsIgnoreCase(group);
+        boolean textOk = ex.getName().toLowerCase().contains(text);
+        if (groupOk && textOk) exerciseModel.addElement(ex);
     }
+}
+
+private void loadExercises() {
+    String sql = "SELECT exercise_id, exercise_name, image_url, video_url, \"muscleGroup\" FROM exercise ORDER BY exercise_name";
+    try (Connection con = DBConnection.getConnection();   // use whatever your DBConnection exposes
+         PreparedStatement ps = con.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+            allExercises.add(new Exercise(
+                rs.getInt("exercise_id"),
+                rs.getString("exercise_name"),
+                rs.getString("image_url"),
+                rs.getString("video_url"),
+                rs.getString("muscleGroup")));
+        }
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this, "Could not load exercises: " + e.getMessage());
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -31,7 +99,7 @@ public class DesignToolPanel extends javax.swing.JPanel {
         previousDayBtn1 = new javax.swing.JButton();
         dayTitle = new javax.swing.JLabel();
         jButton1 = new javax.swing.JButton();
-        jPanel5 = new javax.swing.JPanel();
+        cardsPanel = new javax.swing.JPanel();
         cardsOfPlan1 = new components.CardsOfPlan();
         cardsOfPlan6 = new components.CardsOfPlan();
         cardsOfPlan7 = new components.CardsOfPlan();
@@ -42,10 +110,10 @@ public class DesignToolPanel extends javax.swing.JPanel {
         searchExercise = new javax.swing.JTextField();
         categoryLabel = new javax.swing.JLabel();
         categoryFilter = new javax.swing.JComboBox<>();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        exerciseList = new javax.swing.JList<>();
         addExerciseBtn = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        exerciseList = new javax.swing.JList<>();
 
         setBackground(new java.awt.Color(245, 242, 233));
         setBounds(new java.awt.Rectangle(0, 0, 820, 520));
@@ -73,6 +141,7 @@ public class DesignToolPanel extends javax.swing.JPanel {
         jButton1.setBackground(new java.awt.Color(232, 224, 210));
         jButton1.setFont(new java.awt.Font("Serif", 1, 14)); // NOI18N
         jButton1.setText("Export as pdf");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -103,18 +172,18 @@ public class DesignToolPanel extends javax.swing.JPanel {
 
         add(jPanel2, java.awt.BorderLayout.PAGE_END);
 
-        jPanel5.setBackground(new java.awt.Color(248, 246, 242));
-        jPanel5.setBounds(new java.awt.Rectangle(0, 0, 0, 460));
-        jPanel5.setMinimumSize(new java.awt.Dimension(520, 100));
-        jPanel5.setPreferredSize(new java.awt.Dimension(670, 460));
+        cardsPanel.setBackground(new java.awt.Color(248, 246, 242));
+        cardsPanel.setBounds(new java.awt.Rectangle(0, 0, 0, 460));
+        cardsPanel.setMinimumSize(new java.awt.Dimension(520, 100));
+        cardsPanel.setPreferredSize(new java.awt.Dimension(670, 460));
 
-        javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
-        jPanel5.setLayout(jPanel5Layout);
-        jPanel5Layout.setHorizontalGroup(
-            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel5Layout.createSequentialGroup()
+        javax.swing.GroupLayout cardsPanelLayout = new javax.swing.GroupLayout(cardsPanel);
+        cardsPanel.setLayout(cardsPanelLayout);
+        cardsPanelLayout.setHorizontalGroup(
+            cardsPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(cardsPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(cardsPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(cardsOfPlan1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(cardsOfPlan6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(cardsOfPlan7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -122,9 +191,9 @@ public class DesignToolPanel extends javax.swing.JPanel {
                     .addComponent(cardsOfPlan9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
-        jPanel5Layout.setVerticalGroup(
-            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel5Layout.createSequentialGroup()
+        cardsPanelLayout.setVerticalGroup(
+            cardsPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(cardsPanelLayout.createSequentialGroup()
                 .addGap(12, 12, 12)
                 .addComponent(cardsOfPlan1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -138,7 +207,7 @@ public class DesignToolPanel extends javax.swing.JPanel {
                 .addContainerGap(13, Short.MAX_VALUE))
         );
 
-        add(jPanel5, java.awt.BorderLayout.LINE_START);
+        add(cardsPanel, java.awt.BorderLayout.LINE_START);
 
         jPanel7.setBackground(new java.awt.Color(232, 224, 210));
         jPanel7.setPreferredSize(new java.awt.Dimension(150, 460));
@@ -153,9 +222,7 @@ public class DesignToolPanel extends javax.swing.JPanel {
         categoryLabel.setFont(new java.awt.Font("Serif", 0, 13)); // NOI18N
         categoryLabel.setText("Muscle Group");
 
-        categoryFilter.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Chest", "Back", "Legs", "Arms", "Shoulders", "Core" }));
-
-        jScrollPane1.setViewportView(exerciseList);
+        categoryFilter.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Chest", "Back", "Leg", "Arm", "Shoulder", "abs" }));
 
         addExerciseBtn.setBackground(new java.awt.Color(232, 224, 210));
         addExerciseBtn.setFont(new java.awt.Font("Serif", 1, 36)); // NOI18N
@@ -165,25 +232,32 @@ public class DesignToolPanel extends javax.swing.JPanel {
         addExerciseBtn.setBorderPainted(false);
         addExerciseBtn.setFocusable(false);
         addExerciseBtn.setOpaque(true);
+        addExerciseBtn.addActionListener(this::addExerciseBtnActionPerformed);
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/search.png"))); // NOI18N
+
+        jScrollPane1.setViewportView(exerciseList);
 
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
         jPanel7.setLayout(jPanel7Layout);
         jPanel7Layout.setHorizontalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel7Layout.createSequentialGroup()
-                .addGap(6, 6, 6)
                 .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(libraryTitle, javax.swing.GroupLayout.DEFAULT_SIZE, 138, Short.MAX_VALUE)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                    .addComponent(categoryFilter, javax.swing.GroupLayout.Alignment.TRAILING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(categoryLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(addExerciseBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel7Layout.createSequentialGroup()
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(1, 1, 1)
-                        .addComponent(searchExercise)))
+                    .addGroup(jPanel7Layout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(libraryTitle, javax.swing.GroupLayout.DEFAULT_SIZE, 138, Short.MAX_VALUE)
+                            .addComponent(categoryFilter, javax.swing.GroupLayout.Alignment.TRAILING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(categoryLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(addExerciseBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel7Layout.createSequentialGroup()
+                                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(1, 1, 1)
+                                .addComponent(searchExercise))))
+                    .addGroup(jPanel7Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)))
                 .addContainerGap())
         );
         jPanel7Layout.setVerticalGroup(
@@ -200,8 +274,8 @@ public class DesignToolPanel extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(categoryFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 284, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(3, 3, 3)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 281, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(addExerciseBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -213,6 +287,118 @@ public class DesignToolPanel extends javax.swing.JPanel {
         // TODO add your handling code here:
     }//GEN-LAST:event_searchExerciseActionPerformed
 
+    private void addExerciseBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addExerciseBtnActionPerformed
+            Exercise selected = exerciseList.getSelectedValue();
+    if (selected == null) {
+        JOptionPane.showMessageDialog(this, "Select an exercise from the library first.");
+        return;
+    }
+
+    CardsOfPlan firstEmpty = null;
+    for (java.awt.Component c : cardsPanel.getComponents()) {
+        if (!(c instanceof CardsOfPlan)) continue;
+        CardsOfPlan card = (CardsOfPlan) c;
+
+        if (!card.isEmpty() && card.getExercise().getId() == selected.getId()) {
+            JOptionPane.showMessageDialog(this, selected.getName() + " is already in this day.");
+            return;
+        }
+        if (card.isEmpty() && firstEmpty == null) firstEmpty = card;
+    }
+
+    if (firstEmpty == null) {
+        JOptionPane.showMessageDialog(this, "This day is full (5 exercises).");
+        return;
+    }
+    firstEmpty.setExercise(selected);
+    }//GEN-LAST:event_addExerciseBtnActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+         java.util.List<CardsOfPlan> filled = new java.util.ArrayList<>();
+    for (java.awt.Component c : cardsPanel.getComponents()) {
+        if (c instanceof CardsOfPlan card && !card.isEmpty()) filled.add(card);
+    }
+    if (filled.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Add at least one exercise before exporting.");
+        return;
+    }
+
+    new javax.swing.SwingWorker<String, Void>() {
+        @Override protected String doInBackground() throws Exception {
+            byte[] pdf = buildPdf(filled);
+            String fileName = "plan_" + System.currentTimeMillis() + ".pdf";
+            return smartcoaching.SupabaseStorage.uploadPdf(fileName, pdf);
+        }
+        @Override protected void done() {
+            try {
+                String link = get();
+                JOptionPane.showMessageDialog(DesignToolPanel.this, "Plan exported:\n" + link);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(DesignToolPanel.this, "Export failed: " + ex.getMessage());
+            }
+        }
+    }.execute();
+}
+private byte[] buildPdf(java.util.List<CardsOfPlan> cards) throws Exception {
+    var out = new java.io.ByteArrayOutputStream();
+    var doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4, 36, 36, 36, 36);
+    com.lowagie.text.pdf.PdfWriter.getInstance(doc, out);
+    doc.open();
+
+    var titleFont = new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 20, com.lowagie.text.Font.BOLD);
+    var boldFont  = new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 12, com.lowagie.text.Font.BOLD);
+    var normFont  = new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 11);
+    var linkFont  = new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 11,
+            com.lowagie.text.Font.UNDERLINE, java.awt.Color.BLUE);
+
+    doc.add(new com.lowagie.text.Paragraph("Workout Plan - Day 1", titleFont));
+    doc.add(new com.lowagie.text.Paragraph(" "));
+
+    var table = new com.lowagie.text.pdf.PdfPTable(4);
+    table.setWidthPercentage(100);
+    table.setWidths(new float[]{2.5f, 4f, 1.2f, 1.2f});
+
+    for (String h : new String[]{"Image", "Exercise", "Sets", "Reps"}) {
+        table.addCell(new com.lowagie.text.Phrase(h, boldFont));
+    }
+
+    for (CardsOfPlan card : cards) {
+        var ex = card.getExercise();
+
+        // Image cell (falls back to empty if the URL is not a real image)
+        var imgCell = new com.lowagie.text.pdf.PdfPCell();
+        imgCell.setPadding(5);
+        try {
+            if (ex.getImageUrl() != null && !ex.getImageUrl().isBlank()) {
+                var img = com.lowagie.text.Image.getInstance(new java.net.URL(ex.getImageUrl()));
+                img.scaleToFit(100, 70);
+                imgCell.addElement(img);
+            }
+        } catch (Exception ignored) { }
+        table.addCell(imgCell);
+
+        // Name + muscle group + clickable video link
+        var infoCell = new com.lowagie.text.pdf.PdfPCell();
+        infoCell.setPadding(5);
+        infoCell.addElement(new com.lowagie.text.Paragraph(ex.getName(), boldFont));
+        infoCell.addElement(new com.lowagie.text.Paragraph(ex.getMuscleGroup(), normFont));
+        if (ex.getVideoUrl() != null && !ex.getVideoUrl().isBlank()) {
+    var link = new com.lowagie.text.Chunk("Watch Tutorial", linkFont);
+    link.setAnchor(ex.getVideoUrl().trim());
+    infoCell.addElement(new com.lowagie.text.Paragraph(link));
+}
+        table.addCell(infoCell);
+
+        table.addCell(new com.lowagie.text.Phrase(String.valueOf(card.getSets()), normFont));
+        table.addCell(new com.lowagie.text.Phrase(String.valueOf(card.getReps()), normFont));
+    }
+
+    doc.add(table);
+    doc.close();
+    return out.toByteArray();
+
+    }//GEN-LAST:event_jButton1ActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addExerciseBtn;
@@ -221,14 +407,14 @@ public class DesignToolPanel extends javax.swing.JPanel {
     private components.CardsOfPlan cardsOfPlan7;
     private components.CardsOfPlan cardsOfPlan8;
     private components.CardsOfPlan cardsOfPlan9;
+    private javax.swing.JPanel cardsPanel;
     private javax.swing.JComboBox<String> categoryFilter;
     private javax.swing.JLabel categoryLabel;
     private javax.swing.JLabel dayTitle;
-    private javax.swing.JList<String> exerciseList;
+    private javax.swing.JList<Exercise> exerciseList;
     private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel libraryTitle;

@@ -39,7 +39,7 @@ public class TraineePurchases extends JFrame {
                 java.util.List<Object[]> rows = new java.util.ArrayList<>();
         String sql = "SELECT pu.purchase_id, p.plan_name, p.price, c.full_name, pu.purchase_date, pu.payment_status, pu.rating "
                 + "FROM public.\"Purchase\" pu JOIN public.\"Workout_Plan\" p ON pu.plan_id=p.plan_id "
-                + "JOIN public.\"Coach\" c ON p.coach_id=c.coach_id WHERE pu.trainee_id=? ORDER BY pu.purchase_date DESC";
+                + "JOIN public.\"Coach\" c ON p.coach_id=c.coach_id WHERE pu.trainee_id=? AND LOWER(pu.payment_status) IN ('demo', 'completed') ORDER BY pu.purchase_date DESC";
                 try(Connection con=DBConnection.getConnection(); PreparedStatement ps=con.prepareStatement(sql)) {
                     ps.setInt(1,traineeId);
                     try(ResultSet rs=ps.executeQuery()) {
@@ -73,7 +73,7 @@ public class TraineePurchases extends JFrame {
         info.add(new JLabel("Coach: "+coach));
         info.add(new JLabel("Purchased on: "+(date==null?"Not available":date.substring(0,Math.min(10,date.length())))));
         boolean simulated="demo".equalsIgnoreCase(status);
-        info.add(new JLabel(simulated?"Amount paid: 0 SAR":"Status: "+status));
+        info.add(new JLabel(simulated?"Practice purchase - 0 SAR":"Status: "+status));
         JLabel amount=new JLabel(new java.math.BigDecimal(price).stripTrailingZeros().toPlainString()+" SAR");
         amount.setFont(new Font("SansSerif",Font.BOLD,19)); amount.setForeground(green); info.add(amount);
         card.add(info,BorderLayout.CENTER);
