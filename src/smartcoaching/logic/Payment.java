@@ -1,28 +1,27 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package smartcoaching.logic;
 
-/**
- *
- * @author alhas
- */
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import smartcoaching.DBConnection;
+
 public class Payment {
 
-    private String status = "pending";
-
-    public String getStatus() {
-        return status;
-    }
-
-    public boolean isPaid() {
-        return status.equals("completed");
-    
-    }
     public void openPayPal() throws Exception {
-    java.awt.Desktop.getDesktop().browse(
-        new java.net.URI("https://www.sandbox.paypal.com/")
-    );
-}
+        java.awt.Desktop.getDesktop().browse(
+            new java.net.URI("https://www.sandbox.paypal.com/"));
+    }
+
+    public boolean saveTestPurchase(int traineeId, long planId) throws Exception {
+        String sql = "INSERT INTO public.\"Purchase\" "
+                + "(trainee_id, plan_id, amount_paid, payment_status) "
+                + "SELECT ?, plan_id, 0, 'demo' FROM public.\"Workout_Plan\" "
+                + "WHERE plan_id=? AND status='published' "
+                + "ON CONFLICT (trainee_id, plan_id) DO NOTHING";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, traineeId);
+            ps.setLong(2, planId);
+            return ps.executeUpdate() == 1;
+        }
+    }
 }
