@@ -6,14 +6,14 @@ package smartcoaching.frames;
 
 import java.awt.*;
 import javax.swing.*;
-
+import java.util.logging.*;
 /**
  *
  * @author roqayahzaki
  */
 public class AccountTypeFrame extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AccountTypeFrame.class.getName());
+
+    private static final Logger logger = Logger.getLogger(AccountTypeFrame.class.getName());
 
     /**
      * Creates new form AccountTypeFrame
@@ -22,7 +22,46 @@ public class AccountTypeFrame extends javax.swing.JFrame {
         initComponents();
         roundPanel(coachCard, 30);
         roundPanel(traineeCard, 30);
+        JLabel backArrow = new JLabel();
+
+        ImageIcon arrowIcon = new ImageIcon(
+                getClass().getResource("/images/rightArrow.png"));
+
+        java.awt.image.BufferedImage flipped
+                = new java.awt.image.BufferedImage(
+                        50, 40, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+
+        Graphics2D g = flipped.createGraphics();
+        g.drawImage(arrowIcon.getImage(), 50, 0, -50, 40, null);
+        g.dispose();
+
+        backArrow.setIcon(new ImageIcon(flipped));
+        backArrow.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        mainPanel.add(backArrow,
+                new org.netbeans.lib.awtextra.AbsoluteConstraints(
+                        10, 10, 70, 50));
+
+        mainPanel.setComponentZOrder(backArrow, 0);
+
+        backArrow.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                new WelcomeFrame().setVisible(true);
+                dispose();
+            }
+        });
+        coachArrow.addActionListener(e -> {
+            new login_coach().setVisible(true);
+            dispose();
+        });
+
+        traineeArrow.addActionListener(e -> {
+            new login_trainee().setVisible(true);
+            dispose();
+        });
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -181,11 +220,11 @@ public class AccountTypeFrame extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void roundPanel(JPanel panel, int radius){
+    private void roundPanel(JPanel panel, int radius) {
         panel.setOpaque(false);
-        panel.setBorder(BorderFactory.createEmptyBorder(15,15,15,15));
-        
-        panel.setUI(new javax.swing.plaf.PanelUI(){
+        panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+        panel.setUI(new javax.swing.plaf.PanelUI() {
             @Override
             public void update(Graphics g, JComponent c) {
                 Graphics2D g2 = (Graphics2D) g.create();
@@ -196,6 +235,7 @@ public class AccountTypeFrame extends javax.swing.JFrame {
             }
         });
     }
+
     /**
      * @param args the command line arguments
      */

@@ -27,15 +27,8 @@ public class SmartCoaching {
             e.printStackTrace();
         }
         WelcomeFrame w = new WelcomeFrame();
-//        w.show();
-AccountTypeFrame a = new AccountTypeFrame();
-a.show();
-        //DatabaseSetup.createExerciseTable();
-        //DatabaseSetup.insertExcercise();
-        //DatabaseSetup.printExercise();
-        //DatabaseSetup.updateExercise();
-        //DatabaseSetup.deleteExercise(1);
-        
+        w.show();
+
         
         
     }
