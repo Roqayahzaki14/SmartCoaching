@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package smartcoaching.frames;
+
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.event.ComponentAdapter;
@@ -17,12 +18,13 @@ import javax.swing.SwingConstants;
 import java.awt.Color;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+
 /**
  *
  * @author LENOVO
  */
 public class login_coach extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(login_coach.class.getName());
 
     /**
@@ -37,8 +39,22 @@ public class login_coach extends javax.swing.JFrame {
             }
         });
         styleArrowLabel();
-                smartcoaching.logic.CoachSignUp.attach(this, jTextField2, jTextField3, jTextField4, jTextField5, jTextField6, jTextField7, jComboBox1, jButton1);
+        jLabel3.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+
+        jLabel3.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                new AccountTypeFrame().setVisible(true);
+                dispose();
+            }
+        });
+        smartcoaching.logic.CoachSignUp.attach(
+                this, jTextField2, jTextField3,
+                jTextField4, jTextField5,
+                password, confirmPass,
+                jComboBox1, jButton1);
     }
+
     private void styleArrowLabel() {
         int labelW = jLabel3.getWidth() > 0 ? jLabel3.getWidth() : jLabel3.getPreferredSize().width;
         int labelH = jLabel3.getHeight() > 0 ? jLabel3.getHeight() : jLabel3.getPreferredSize().height;
@@ -95,12 +111,12 @@ public class login_coach extends javax.swing.JFrame {
         jTextField3 = new javax.swing.JTextField();
         jTextField4 = new javax.swing.JTextField();
         jTextField5 = new javax.swing.JTextField();
-        jTextField6 = new javax.swing.JTextField();
-        jTextField7 = new javax.swing.JTextField();
         jComboBox1 = new javax.swing.JComboBox<>();
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         jButton1 = new javax.swing.JButton();
+        password = new javax.swing.JPasswordField();
+        confirmPass = new javax.swing.JPasswordField();
         jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -110,7 +126,7 @@ public class login_coach extends javax.swing.JFrame {
         getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 50, 210, 30));
         jLabel2.getAccessibleContext().setAccessibleName("welcome icon");
 
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/rightArrow.png"))); // NOI18N
+        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/leftArrow.png"))); // NOI18N
         getContentPane().add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 70, 50));
 
         jTextField2.setFont(new java.awt.Font("Serif", 0, 12)); // NOI18N
@@ -153,16 +169,6 @@ public class login_coach extends javax.swing.JFrame {
         });
         getContentPane().add(jTextField5, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 340, 300, 30));
 
-        jTextField6.setFont(new java.awt.Font("Serif", 0, 12)); // NOI18N
-        jTextField6.setForeground(new java.awt.Color(102, 102, 102));
-        jTextField6.setText("Password");
-        getContentPane().add(jTextField6, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 390, 300, 30));
-
-        jTextField7.setFont(new java.awt.Font("Serif", 0, 12)); // NOI18N
-        jTextField7.setForeground(new java.awt.Color(102, 102, 102));
-        jTextField7.setText("Confirm password");
-        getContentPane().add(jTextField7, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 440, 300, 30));
-
         jComboBox1.setFont(new java.awt.Font("Serif", 0, 12)); // NOI18N
         jComboBox1.setForeground(new java.awt.Color(102, 102, 102));
         jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Specialization", "Yoga", "Sports", "Life", "Cross Fit" }));
@@ -185,6 +191,19 @@ public class login_coach extends javax.swing.JFrame {
         jButton1.setText("Sign up");
         getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 530, 100, 30));
 
+        password.setText("Password");
+        password.setEchoChar('*');
+        password.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                passwordActionPerformed(evt);
+            }
+        });
+        getContentPane().add(password, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 392, 300, 30));
+
+        confirmPass.setText("Confirm Password");
+        confirmPass.setEchoChar('*');
+        getContentPane().add(confirmPass, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 440, 300, 30));
+
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/loginImage.png"))); // NOI18N
         getContentPane().add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 821, -1));
 
@@ -206,6 +225,10 @@ public class login_coach extends javax.swing.JFrame {
     private void jTextField4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField4ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField4ActionPerformed
+
+    private void passwordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_passwordActionPerformed
 
     /**
      * @param args the command line arguments
@@ -233,6 +256,7 @@ public class login_coach extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPasswordField confirmPass;
     private javax.swing.JButton jButton1;
     private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JLabel jLabel1;
@@ -244,7 +268,6 @@ public class login_coach extends javax.swing.JFrame {
     private javax.swing.JTextField jTextField3;
     private javax.swing.JTextField jTextField4;
     private javax.swing.JTextField jTextField5;
-    private javax.swing.JTextField jTextField6;
-    private javax.swing.JTextField jTextField7;
+    private javax.swing.JPasswordField password;
     // End of variables declaration//GEN-END:variables
 }
