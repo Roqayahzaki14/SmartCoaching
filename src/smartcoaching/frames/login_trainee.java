@@ -1,4 +1,5 @@
 package smartcoaching.frames;
+
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.event.ComponentAdapter;
@@ -13,8 +14,9 @@ import javax.swing.SwingConstants;
 import java.awt.Color;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+
 public class login_trainee extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(login_trainee.class.getName());
 
     /**
@@ -29,8 +31,22 @@ public class login_trainee extends javax.swing.JFrame {
             }
         });
         styleArrowLabel();
-                smartcoaching.logic.TraineeSignUp.attach(this, name, jTextField1, email, password, confirmPass, jComboBox1, jComboBox2, jComboBox3, jRadioButton1, jRadioButton2, jButton1);
+        jLabel1.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+
+        jLabel1.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                new AccountTypeFrame().setVisible(true);
+                dispose();
+            }
+        });
+        smartcoaching.logic.TraineeSignUp.attach(
+                this, name, jTextField1, email,
+                password, confirmPass,
+                jComboBox1, jComboBox2, jComboBox3,
+                jRadioButton1, jRadioButton2, jButton1);
     }
+
     private void styleArrowLabel() {
         int labelW = jLabel1.getWidth() > 0 ? jLabel1.getWidth() : jLabel1.getPreferredSize().width;
         int labelH = jLabel1.getHeight() > 0 ? jLabel1.getHeight() : jLabel1.getPreferredSize().height;
@@ -71,6 +87,7 @@ public class login_trainee extends javax.swing.JFrame {
             logger.log(java.util.logging.Level.SEVERE, "Failed to load or transform arrow image", ex);
         }
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -85,8 +102,6 @@ public class login_trainee extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         name = new javax.swing.JTextField();
         email = new javax.swing.JTextField();
-        password = new javax.swing.JTextField();
-        confirmPass = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
         jComboBox1 = new javax.swing.JComboBox<>();
         jComboBox2 = new javax.swing.JComboBox<>();
@@ -98,13 +113,15 @@ public class login_trainee extends javax.swing.JFrame {
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jTextField1 = new javax.swing.JTextField();
+        password = new javax.swing.JPasswordField();
+        confirmPass = new javax.swing.JPasswordField();
         jLabel2 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(208, 255, 198));
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/rightArrow.png"))); // NOI18N
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/leftArrow.png"))); // NOI18N
         jLabel1.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
         jLabel1.setVerticalTextPosition(javax.swing.SwingConstants.TOP);
         getContentPane().add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
@@ -122,16 +139,6 @@ public class login_trainee extends javax.swing.JFrame {
         email.setForeground(new java.awt.Color(102, 102, 102));
         email.setText("Email address");
         getContentPane().add(email, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 310, 300, 30));
-
-        password.setFont(new java.awt.Font("Serif", 0, 12)); // NOI18N
-        password.setForeground(new java.awt.Color(102, 102, 102));
-        password.setText("Password");
-        getContentPane().add(password, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 360, 300, 30));
-
-        confirmPass.setFont(new java.awt.Font("Serif", 0, 12)); // NOI18N
-        confirmPass.setForeground(new java.awt.Color(102, 102, 102));
-        confirmPass.setText("Confirm Password");
-        getContentPane().add(confirmPass, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 410, 300, 30));
 
         jLabel4.setFont(new java.awt.Font("Serif", 1, 12)); // NOI18N
         jLabel4.setText("Date of birth");
@@ -188,6 +195,14 @@ public class login_trainee extends javax.swing.JFrame {
         jTextField1.setText("National ID");
         getContentPane().add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 260, 300, 30));
 
+        password.setText("Password");
+        password.setEchoChar('*');
+        getContentPane().add(password, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 362, 300, 30));
+
+        confirmPass.setText("Confirm Password");
+        confirmPass.setEchoChar('*');
+        getContentPane().add(confirmPass, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 410, 300, 30));
+
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/loginImage.png"))); // NOI18N
         jLabel2.addPropertyChangeListener(new java.beans.PropertyChangeListener() {
             public void propertyChange(java.beans.PropertyChangeEvent evt) {
@@ -207,12 +222,11 @@ public class login_trainee extends javax.swing.JFrame {
     private void jRadioButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jRadioButton1ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jRadioButton1ActionPerformed
-    
-
 
     /**
      * @param args the command line arguments
-     *///////////////////////////////////////////////////
+     */
+    //////////////////////////////////////////////////
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
@@ -237,7 +251,7 @@ public class login_trainee extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
-    private javax.swing.JTextField confirmPass;
+    private javax.swing.JPasswordField confirmPass;
     private javax.swing.JTextField email;
     private javax.swing.JButton jButton1;
     private javax.swing.JComboBox<String> jComboBox1;
@@ -254,6 +268,6 @@ public class login_trainee extends javax.swing.JFrame {
     private javax.swing.JRadioButton jRadioButton2;
     private javax.swing.JTextField jTextField1;
     private javax.swing.JTextField name;
-    private javax.swing.JTextField password;
+    private javax.swing.JPasswordField password;
     // End of variables declaration//GEN-END:variables
 }

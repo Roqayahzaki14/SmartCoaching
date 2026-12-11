@@ -1,26 +1,38 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
+
 package smartcoaching.frames;
+
 import java.awt.*;
+import java.util.logging.*;
+import javax.swing.*;
+import smartcoaching.logic.RoundedButtons;
 
 /**
  *
  * @author roqayahzaki
  */
-public class loginFrame extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(loginFrame.class.getName());
+public class loginFrame extends JFrame {
+
+    private static final Logger logger = Logger.getLogger(loginFrame.class.getName());
 
     /**
      * Creates new form loginFrame
      */
     public loginFrame() {
         initComponents();
-        this.getContentPane().setBackground(new Color(250, 245, 241));
-        emailField.setLabelText("ali");
-        
+        new RoundedButtons(loginButton, new Color(238,238,219));
+        emailField.setLabelText("Email");
+        PasswordField.setLabelText("Password");
+
+        backArrow.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        backArrow.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                new WelcomeFrame().setVisible(true);
+                dispose();
+            }
+        });
+
     }
 
     /**
@@ -40,9 +52,11 @@ public class loginFrame extends javax.swing.JFrame {
         emailPanel = new javax.swing.JPanel();
         emailIcon = new javax.swing.JLabel();
         emailField = new components.myTextFeild();
-        emailPanel1 = new javax.swing.JPanel();
-        emailIcon1 = new javax.swing.JLabel();
-        myTextFeild2 = new components.myTextFeild();
+        passwordPanel = new javax.swing.JPanel();
+        passIcon = new javax.swing.JLabel();
+        PasswordField = new components.myPasswordFeild();
+        backArrow = new javax.swing.JLabel();
+        loginButton = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -98,20 +112,31 @@ public class loginFrame extends javax.swing.JFrame {
 
         jPanel2.add(emailPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 330, -1, -1));
 
-        emailPanel1.setBackground(new java.awt.Color(250, 245, 241));
-        emailPanel1.setPreferredSize(new java.awt.Dimension(300, 55));
-        emailPanel1.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 5));
+        passwordPanel.setBackground(new java.awt.Color(250, 245, 241));
+        passwordPanel.setPreferredSize(new java.awt.Dimension(300, 55));
+        passwordPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 5));
 
-        emailIcon1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        emailIcon1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/EmailIcon.png"))); // NOI18N
-        emailIcon1.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        emailPanel1.add(emailIcon1);
+        passIcon.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        passIcon.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/lockIcon.png"))); // NOI18N
+        passIcon.setLabelFor(this);
+        passIcon.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        passwordPanel.add(passIcon);
 
-        myTextFeild2.setBackground(new java.awt.Color(250, 245, 241));
-        myTextFeild2.setPreferredSize(new java.awt.Dimension(200, 47));
-        emailPanel1.add(myTextFeild2);
+        PasswordField.setBackground(new java.awt.Color(250, 245, 241));
+        PasswordField.setPreferredSize(new java.awt.Dimension(200, 47));
+        passwordPanel.add(PasswordField);
 
-        jPanel2.add(emailPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 400, -1, -1));
+        jPanel2.add(passwordPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 400, -1, -1));
+
+        backArrow.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/leftArrow.png"))); // NOI18N
+        jPanel2.add(backArrow, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 70, 50));
+
+        loginButton.setBackground(new java.awt.Color(238, 238, 219));
+        loginButton.setFont(new java.awt.Font("Serif", 1, 18)); // NOI18N
+        loginButton.setForeground(new java.awt.Color(101, 116, 81));
+        loginButton.setText("Login");
+        loginButton.addActionListener(this::loginButtonActionPerformed);
+        jPanel2.add(loginButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 470, 130, 30));
 
         jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/loginImage.png"))); // NOI18N
         jPanel2.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));
@@ -125,41 +150,62 @@ public class loginFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_emailFieldActionPerformed
 
+    private void loginButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginButtonActionPerformed
+
+        
+            smartcoaching.logic.LoginService service
+                    = new smartcoaching.logic.LoginService(
+                            new smartcoaching.logic.UserDAO());
+
+            smartcoaching.logic.LoginService.Result result
+                    = service.login(
+                            emailField.getText(),
+                            smartcoaching.logic.HintText.rawValue(PasswordField)
+                    );
+
+            if (result.success) {
+
+                if ("TRAINEE".equals(result.user.getRole())) {
+
+                    new TraineeAccount(
+                            result.user.getId()).setVisible(true);
+
+                    dispose();
+
+                } else {
+                    javax.swing.JOptionPane.showMessageDialog(
+                            this, result.message);
+                }
+
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, result.message);
+            }
+        
+    
+    }//GEN-LAST:event_loginButtonActionPerformed
+
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
+        
         java.awt.EventQueue.invokeLater(() -> new loginFrame().setVisible(true));
+
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private components.myPasswordFeild PasswordField;
+    private javax.swing.JLabel backArrow;
     private javax.swing.JLabel descriptionLabel;
     private components.myTextFeild emailField;
     private javax.swing.JLabel emailIcon;
-    private javax.swing.JLabel emailIcon1;
     private javax.swing.JPanel emailPanel;
-    private javax.swing.JPanel emailPanel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel2;
-    private components.myTextFeild myTextFeild2;
+    private javax.swing.JButton loginButton;
+    private javax.swing.JLabel passIcon;
+    private javax.swing.JPanel passwordPanel;
     private javax.swing.JLabel titleLabel;
     private javax.swing.JLabel welcomeDumbbellImage;
     private javax.swing.JLabel welcomeLabel;
