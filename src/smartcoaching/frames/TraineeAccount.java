@@ -291,7 +291,7 @@ public class TraineeAccount extends JFrame {
     }//GEN-LAST:event_purchasesButtonActionPerformed
 
     private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logoutButtonActionPerformed
-        new WelcomeFrame().setVisible(true);
+        new loginFrame().setVisible(true);
         dispose();
     }//GEN-LAST:event_logoutButtonActionPerformed
 

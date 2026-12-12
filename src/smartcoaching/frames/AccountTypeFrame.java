@@ -52,12 +52,12 @@ public class AccountTypeFrame extends javax.swing.JFrame {
             }
         });
         coachArrow.addActionListener(e -> {
-            new SignUp_coach().setVisible(true);
+            new login_coach().setVisible(true);
             dispose();
         });
 
         traineeArrow.addActionListener(e -> {
-            new SignUp_trainee().setVisible(true);
+            new login_trainee().setVisible(true);
             dispose();
         });
     }

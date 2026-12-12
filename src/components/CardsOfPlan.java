@@ -51,12 +51,6 @@ public class CardsOfPlan extends javax.swing.JPanel {
         loadImage(ex.getImageUrl());
     }
 
-    public void setExercise(Exercise ex, int setsValue, int repsValue) {
-        setExercise(ex);
-        sets.setSelectedIndex(setsValue - 1);  
-        reps.setSelectedIndex(repsValue - 1);   
-    }
-    
     public void clear() {
         exercise = null;
         exerciseName.setText("Empty slot");

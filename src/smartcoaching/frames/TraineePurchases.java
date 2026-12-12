@@ -82,58 +82,10 @@ public class TraineePurchases extends JFrame {
         for(JButton b:new JButton[]{rate,view,remove}) { b.setBackground(green); b.setForeground(Color.WHITE); b.setFocusPainted(false); b.setBorderPainted(false); if (b != remove) new smartcoaching.logic.RoundedButtons(b, b.getBackground()); else { b.setContentAreaFilled(true); b.setOpaque(true); } b.setBorderPainted(false); actions.add(b); }
         remove.setBackground(new Color(163,76,76)); rate.setVisible(simulated); remove.setVisible(simulated);
         rate.addActionListener(e->ratePlan(id,rating));
-        view.addActionListener(e->downloadPdf(id,name));
+        view.addActionListener(e->new TraineeWorkoutFrame(traineeId,id,name).setVisible(true));
         remove.addActionListener(e->removePlan(id,name));
         card.add(actions,BorderLayout.SOUTH); purchasesPanel.add(card); purchasesPanel.add(Box.createVerticalStrut(12));
     }
-    
-        private void downloadPdf(long purchaseId, String planName) {
-        // Look up the PDF link, making sure this purchase belongs to this trainee
-        String url = null;
-        String sql = "SELECT p.pdf_url FROM public.\"Purchase\" pu "
-                + "JOIN public.\"Workout_Plan\" p ON pu.plan_id=p.plan_id "
-                + "WHERE pu.purchase_id=? AND pu.trainee_id=?";
-        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, purchaseId);
-            ps.setInt(2, traineeId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) url = rs.getString(1);
-            }
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Could not read the plan.");
-            return;
-        }
-        if (url == null || url.isBlank()) {
-            JOptionPane.showMessageDialog(this, "This plan has no PDF yet.");
-            return;
-        }
-
-        JFileChooser chooser = new JFileChooser(System.getProperty("user.home") + "/Desktop");
-        chooser.setSelectedFile(new java.io.File(planName.replaceAll("[^A-Za-z0-9 _-]", "") + ".pdf"));
-        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
-        final java.io.File target = chooser.getSelectedFile();
-        final String pdfUrl = url;
-
-        new SwingWorker<Void, Void>() {
-            @Override protected Void doInBackground() throws Exception {
-                java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
-                        .uri(java.net.URI.create(pdfUrl)).build();
-                java.net.http.HttpResponse<java.nio.file.Path> res = java.net.http.HttpClient.newHttpClient()
-                        .send(req, java.net.http.HttpResponse.BodyHandlers.ofFile(target.toPath()));
-                if (res.statusCode() != 200) throw new RuntimeException("HTTP " + res.statusCode());
-                return null;
-            }
-            @Override protected void done() {
-                try {
-                    get();
-                    JOptionPane.showMessageDialog(TraineePurchases.this, "Plan saved to:\n" + target.getAbsolutePath());
-                } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(TraineePurchases.this, "Download failed: " + ex.getMessage());
-                }
-            }
-        }.execute();
-    }
-        
     private void ratePlan(long id,int rating) {
         JDialog dialog = new JDialog(this,"Rate Plan",true);
         JPanel panel = new JPanel(new BorderLayout(0,20));

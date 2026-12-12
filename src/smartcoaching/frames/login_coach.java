@@ -23,14 +23,14 @@ import java.awt.event.FocusEvent;
  *
  * @author LENOVO
  */
-public class SignUp_coach extends javax.swing.JFrame {
+public class login_coach extends javax.swing.JFrame {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(SignUp_coach.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(login_coach.class.getName());
 
     /**
      * Creates new form login_coach
      */
-    public SignUp_coach() {
+    public login_coach() {
         initComponents();
         jLabel3.addComponentListener(new ComponentAdapter() {
             @Override
@@ -208,7 +208,6 @@ public class SignUp_coach extends javax.swing.JFrame {
         getContentPane().add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 821, -1));
 
         pack();
-        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
     private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed
@@ -253,7 +252,7 @@ public class SignUp_coach extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new SignUp_coach().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new login_coach().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
