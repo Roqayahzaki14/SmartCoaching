@@ -15,6 +15,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import smartcoaching.logic.PlanItem;
 
 /**
  *
@@ -28,7 +29,10 @@ public class DesignToolPanel extends javax.swing.JPanel {
     
     private final DefaultListModel<Exercise> exerciseModel = new DefaultListModel<>();
     private final List<Exercise> allExercises = new ArrayList<>();
-    
+    private static final int TOTAL_DAYS = 5;
+    private final List<List<PlanItem>> days = new ArrayList<>();
+    private int currentDay = 0;
+
     public DesignToolPanel() {
         initComponents();
         
@@ -36,13 +40,52 @@ public class DesignToolPanel extends javax.swing.JPanel {
         loadExercises();
         fillCategoryFilter();
         applyFilter();
+        
 
-//    categoryFilter.addActionListener(e -> applyFilter());
-//    searchExercise.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-//        public void insertUpdate(javax.swing.event.DocumentEvent e)  { applyFilter(); }
-//        public void removeUpdate(javax.swing.event.DocumentEvent e)  { applyFilter(); }
-//        public void changedUpdate(javax.swing.event.DocumentEvent e) { applyFilter(); }
-//    });
+    categoryFilter.addActionListener(e -> applyFilter());
+    searchExercise.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+        public void insertUpdate(javax.swing.event.DocumentEvent e)  { applyFilter(); }
+        public void removeUpdate(javax.swing.event.DocumentEvent e)  { applyFilter(); }
+        public void changedUpdate(javax.swing.event.DocumentEvent e) { applyFilter(); }
+    });
+    
+    for (int i = 0; i < TOTAL_DAYS; i++) days.add(new java.util.ArrayList<>());
+    loadDay();
+}
+    
+    private java.util.List<CardsOfPlan> getCards() {
+    java.util.List<CardsOfPlan> list = new java.util.ArrayList<>();
+    for (java.awt.Component c : cardsPanel.getComponents())
+        if (c instanceof CardsOfPlan) list.add((CardsOfPlan) c);
+    return list;
+}
+
+private void saveCurrentDay() {
+    java.util.List<PlanItem> items = new java.util.ArrayList<>();
+    for (CardsOfPlan c : getCards())
+        if (!c.isEmpty()) items.add(new PlanItem(c.getExercise(), c.getSets(), c.getReps()));
+    days.set(currentDay, items);
+}
+
+private void loadDay() {
+    java.util.List<CardsOfPlan> cards = getCards();
+    java.util.List<PlanItem> items = days.get(currentDay);
+    for (int i = 0; i < cards.size(); i++) {
+        if (i < items.size()) {
+            PlanItem p = items.get(i);
+            cards.get(i).setExercise(p.exercise, p.sets, p.reps);
+        } else {
+            cards.get(i).clear();
+        }
+    }
+    dayTitle.setText("Day " + (currentDay + 1) + " of " + TOTAL_DAYS);   // your "Day 1 of 5" label
+}
+
+private void goToDay(int newDay) {
+    if (newDay < 0 || newDay >= TOTAL_DAYS) return;
+    saveCurrentDay();
+    currentDay = newDay;
+    loadDay();
 }
 
 private void fillCategoryFilter() {
@@ -128,11 +171,13 @@ private void loadExercises() {
         previousDayBtn.setFont(new java.awt.Font("Serif", 1, 24)); // NOI18N
         previousDayBtn.setForeground(new java.awt.Color(248, 246, 242));
         previousDayBtn.setText("<");
+        previousDayBtn.addActionListener(this::previousDayBtnActionPerformed);
 
         previousDayBtn1.setBackground(new java.awt.Color(57, 69, 46));
         previousDayBtn1.setFont(new java.awt.Font("Serif", 1, 24)); // NOI18N
         previousDayBtn1.setForeground(new java.awt.Color(248, 246, 242));
         previousDayBtn1.setText(">");
+        previousDayBtn1.addActionListener(this::previousDayBtn1ActionPerformed);
 
         dayTitle.setFont(new java.awt.Font("Serif", 1, 24)); // NOI18N
         dayTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -314,90 +359,181 @@ private void loadExercises() {
     }//GEN-LAST:event_addExerciseBtnActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-         java.util.List<CardsOfPlan> filled = new java.util.ArrayList<>();
-    for (java.awt.Component c : cardsPanel.getComponents()) {
-        if (c instanceof CardsOfPlan card && !card.isEmpty()) filled.add(card);
+ saveCurrentDay();
+    List<List<PlanItem>> snapshot = new ArrayList<>();
+    boolean any = false;
+    for (List<PlanItem> d : days) {
+        snapshot.add(new ArrayList<>(d));
+        if (!d.isEmpty()) any = true;
     }
-    if (filled.isEmpty()) {
+    if (!any) {
         JOptionPane.showMessageDialog(this, "Add at least one exercise before exporting.");
         return;
     }
+    if (smartcoaching.logic.Session.getUser() == null) {
+        JOptionPane.showMessageDialog(this, "No coach is logged in.");
+        return;
+    }
 
-    new javax.swing.SwingWorker<String, Void>() {
-        @Override protected String doInBackground() throws Exception {
-            byte[] pdf = buildPdf(filled);
-            String fileName = "plan_" + System.currentTimeMillis() + ".pdf";
-            return smartcoaching.SupabaseStorage.uploadPdf(fileName, pdf);
+    // Ask for plan details
+    javax.swing.JTextField nameField = new javax.swing.JTextField();
+    javax.swing.JTextField descField = new javax.swing.JTextField();
+    javax.swing.JTextField priceField = new javax.swing.JTextField();
+    javax.swing.JPanel form = new javax.swing.JPanel(new java.awt.GridLayout(0, 1, 4, 4));
+    form.add(new javax.swing.JLabel("Plan name:"));        form.add(nameField);
+    form.add(new javax.swing.JLabel("Description (optional):")); form.add(descField);
+    form.add(new javax.swing.JLabel("Price:"));            form.add(priceField);
+
+    if (JOptionPane.showConfirmDialog(this, form, "Export plan",
+            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+
+    final String planName = nameField.getText().trim();
+    final String desc = descField.getText().trim();
+    final java.math.BigDecimal price;
+    try {
+        price = new java.math.BigDecimal(priceField.getText().trim());
+        if (planName.isEmpty() || price.signum() < 0) throw new NumberFormatException();
+    } catch (NumberFormatException ex) {
+        JOptionPane.showMessageDialog(this, "Enter a plan name and a valid price (for example 49.99).");
+        return;
+    }
+    final long coachId = smartcoaching.logic.Session.getUser().getId();
+
+    new SwingWorker<Long, Void>() {
+        @Override protected Long doInBackground() throws Exception {
+            byte[] pdf = buildPdf(snapshot);
+            String link = smartcoaching.SupabaseStorage.uploadPdf(
+                    "plan_" + System.currentTimeMillis() + ".pdf", pdf);
+            return savePlan(coachId, planName, desc, price, link, snapshot);
         }
         @Override protected void done() {
             try {
-                String link = get();
-                JOptionPane.showMessageDialog(DesignToolPanel.this, "Plan exported:\n" + link);
+                get();
+                JOptionPane.showMessageDialog(DesignToolPanel.this, "Plan saved and published.");
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(DesignToolPanel.this, "Export failed: " + ex.getMessage());
             }
         }
     }.execute();
-}
-private byte[] buildPdf(java.util.List<CardsOfPlan> cards) throws Exception {
-    var out = new java.io.ByteArrayOutputStream();
-    var doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4, 36, 36, 36, 36);
-    com.lowagie.text.pdf.PdfWriter.getInstance(doc, out);
-    doc.open();
-
-    var titleFont = new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 20, com.lowagie.text.Font.BOLD);
-    var boldFont  = new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 12, com.lowagie.text.Font.BOLD);
-    var normFont  = new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 11);
-    var linkFont  = new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 11,
-            com.lowagie.text.Font.UNDERLINE, java.awt.Color.BLUE);
-
-    doc.add(new com.lowagie.text.Paragraph("Workout Plan - Day 1", titleFont));
-    doc.add(new com.lowagie.text.Paragraph(" "));
-
-    var table = new com.lowagie.text.pdf.PdfPTable(4);
-    table.setWidthPercentage(100);
-    table.setWidths(new float[]{2.5f, 4f, 1.2f, 1.2f});
-
-    for (String h : new String[]{"Image", "Exercise", "Sets", "Reps"}) {
-        table.addCell(new com.lowagie.text.Phrase(h, boldFont));
     }
 
-    for (CardsOfPlan card : cards) {
-        var ex = card.getExercise();
-
-        // Image cell (falls back to empty if the URL is not a real image)
-        var imgCell = new com.lowagie.text.pdf.PdfPCell();
-        imgCell.setPadding(5);
+private long savePlan(long coachId, String name, String desc, java.math.BigDecimal price,
+                      String pdfUrl, List<List<PlanItem>> plan) throws SQLException {
+    try (Connection con = DBConnection.getConnection()) {
+        con.setAutoCommit(false);
         try {
-            if (ex.getImageUrl() != null && !ex.getImageUrl().isBlank()) {
-                var img = com.lowagie.text.Image.getInstance(new java.net.URL(ex.getImageUrl()));
-                img.scaleToFit(100, 70);
-                imgCell.addElement(img);
+            long planId;
+            String sqlPlan = "INSERT INTO public.\"Workout_Plan\" "
+                    + "(coach_id, plan_name, description, price, status, pdf_url) "
+                    + "VALUES (?, ?, ?, ?, 'published', ?) RETURNING plan_id";
+            try (PreparedStatement ps = con.prepareStatement(sqlPlan)) {
+                ps.setLong(1, coachId);
+                ps.setString(2, name);
+                ps.setString(3, desc.isEmpty() ? null : desc);
+                ps.setBigDecimal(4, price);
+                ps.setString(5, pdfUrl);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    planId = rs.getLong(1);
+                }
             }
-        } catch (Exception ignored) { }
-        table.addCell(imgCell);
 
-        // Name + muscle group + clickable video link
-        var infoCell = new com.lowagie.text.pdf.PdfPCell();
-        infoCell.setPadding(5);
-        infoCell.addElement(new com.lowagie.text.Paragraph(ex.getName(), boldFont));
-        infoCell.addElement(new com.lowagie.text.Paragraph(ex.getMuscleGroup(), normFont));
-        if (ex.getVideoUrl() != null && !ex.getVideoUrl().isBlank()) {
-    var link = new com.lowagie.text.Chunk("Watch Tutorial", linkFont);
-    link.setAnchor(ex.getVideoUrl().trim());
-    infoCell.addElement(new com.lowagie.text.Paragraph(link));
-}
-        table.addCell(infoCell);
-
-        table.addCell(new com.lowagie.text.Phrase(String.valueOf(card.getSets()), normFont));
-        table.addCell(new com.lowagie.text.Phrase(String.valueOf(card.getReps()), normFont));
+            String sqlEx = "INSERT INTO public.plan_exercise "
+                    + "(plan_id, exercise_id, sets, reps, exercise_order, day_number) "
+                    + "VALUES (?, ?, ?, ?, ?, ?)";
+            try (PreparedStatement ps = con.prepareStatement(sqlEx)) {
+                for (int d = 0; d < plan.size(); d++) {
+                    int order = 1;
+                    for (PlanItem item : plan.get(d)) {
+                        ps.setLong(1, planId);
+                        ps.setInt(2, item.exercise.getId());
+                        ps.setInt(3, item.sets);
+                        ps.setString(4, String.valueOf(item.reps));  // reps column is varchar
+                        ps.setInt(5, order++);
+                        ps.setInt(6, d + 1);
+                        ps.addBatch();
+                    }
+                }
+                ps.executeBatch();
+            }
+            con.commit();
+            return planId;
+        } catch (SQLException e) {
+            con.rollback();
+            throw e;
+        }
     }
+}
+    private byte[] buildPdf(List<List<PlanItem>> plan) throws Exception {
+        var out = new java.io.ByteArrayOutputStream();
+        var doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4, 36, 36, 36, 36);
+        com.lowagie.text.pdf.PdfWriter.getInstance(doc, out);
+        doc.open();
 
-    doc.add(table);
-    doc.close();
-    return out.toByteArray();
+        var titleFont = new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 20, com.lowagie.text.Font.BOLD);
+        var boldFont  = new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 12, com.lowagie.text.Font.BOLD);
+        var normFont  = new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 11);
+        var linkFont  = new com.lowagie.text.Font(com.lowagie.text.Font.HELVETICA, 11,
+                com.lowagie.text.Font.UNDERLINE, java.awt.Color.BLUE);
 
+        for (int d = 0; d < plan.size(); d++) {
+            if (d > 0) doc.newPage();
+            doc.add(new com.lowagie.text.Paragraph("Workout Plan - Day " + (d + 1), titleFont));
+            doc.add(new com.lowagie.text.Paragraph(" "));
+
+            if (plan.get(d).isEmpty()) {
+                doc.add(new com.lowagie.text.Paragraph("Rest day", normFont));
+                continue;
+            }
+
+            var table = new com.lowagie.text.pdf.PdfPTable(4);
+            table.setWidthPercentage(100);
+            table.setWidths(new float[]{2.5f, 4f, 1.2f, 1.2f});
+            for (String h : new String[]{"Image", "Exercise", "Sets", "Reps"})
+                table.addCell(new com.lowagie.text.Phrase(h, boldFont));
+
+            for (PlanItem item : plan.get(d)) {
+                var ex = item.exercise;
+
+                var imgCell = new com.lowagie.text.pdf.PdfPCell();
+                imgCell.setPadding(5);
+                try {
+                    if (ex.getImageUrl() != null && !ex.getImageUrl().isBlank()) {
+                        var img = com.lowagie.text.Image.getInstance(new java.net.URL(ex.getImageUrl()));
+                        img.scaleToFit(100, 70);
+                        imgCell.addElement(img);
+                    }
+                } catch (Exception ignored) { }
+                table.addCell(imgCell);
+
+                var infoCell = new com.lowagie.text.pdf.PdfPCell();
+                infoCell.setPadding(5);
+                infoCell.addElement(new com.lowagie.text.Paragraph(ex.getName(), boldFont));
+                infoCell.addElement(new com.lowagie.text.Paragraph(ex.getMuscleGroup(), normFont));
+                if (ex.getVideoUrl() != null && !ex.getVideoUrl().isBlank()) {
+                    var link = new com.lowagie.text.Chunk("Watch Tutorial", linkFont);
+                    link.setAnchor(ex.getVideoUrl().trim());
+                    infoCell.addElement(new com.lowagie.text.Paragraph(link));
+                }
+                table.addCell(infoCell);
+
+                table.addCell(new com.lowagie.text.Phrase(String.valueOf(item.sets), normFont));
+                table.addCell(new com.lowagie.text.Phrase(String.valueOf(item.reps), normFont));
+            }
+            doc.add(table);
+        }
+        doc.close();
+        return out.toByteArray();
+    
     }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void previousDayBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_previousDayBtnActionPerformed
+        goToDay(currentDay - 1);
+    }//GEN-LAST:event_previousDayBtnActionPerformed
+
+    private void previousDayBtn1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_previousDayBtn1ActionPerformed
+        goToDay(currentDay + 1);
+    }//GEN-LAST:event_previousDayBtn1ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

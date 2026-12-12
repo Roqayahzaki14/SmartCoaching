@@ -144,6 +144,7 @@ public class loginFrame extends JFrame {
         getContentPane().add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 820, 650));
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
     private void emailFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_emailFieldActionPerformed
@@ -151,37 +152,27 @@ public class loginFrame extends JFrame {
     }//GEN-LAST:event_emailFieldActionPerformed
 
     private void loginButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginButtonActionPerformed
+    smartcoaching.logic.LoginService service
+            = new smartcoaching.logic.LoginService(new smartcoaching.logic.UserDAO());
 
-        
-            smartcoaching.logic.LoginService service
-                    = new smartcoaching.logic.LoginService(
-                            new smartcoaching.logic.UserDAO());
+    smartcoaching.logic.LoginService.Result result
+            = service.login(emailField.getText(),
+                    smartcoaching.logic.HintText.rawValue(PasswordField));
 
-            smartcoaching.logic.LoginService.Result result
-                    = service.login(
-                            emailField.getText(),
-                            smartcoaching.logic.HintText.rawValue(PasswordField)
-                    );
+    if (!result.success) {
+        javax.swing.JOptionPane.showMessageDialog(this, result.message);
+        return;
+    }
 
-            if (result.success) {
+    smartcoaching.logic.Session.setUser(result.user);
 
-                if ("TRAINEE".equals(result.user.getRole())) {
-
-                    new TraineeAccount(
-                            result.user.getId()).setVisible(true);
-
-                    dispose();
-
-                } else {
-                    javax.swing.JOptionPane.showMessageDialog(
-                            this, result.message);
-                }
-
-            } else {
-                javax.swing.JOptionPane.showMessageDialog(
-                        this, result.message);
-            }
-        
+    if ("TRAINEE".equals(result.user.getRole())) {
+        new TraineeAccount(result.user.getId()).setVisible(true);
+        dispose();
+    } else if ("COACH".equals(result.user.getRole())) {
+        new CoachPage().setVisible(true);     
+        dispose();
+    }
     
     }//GEN-LAST:event_loginButtonActionPerformed
 
