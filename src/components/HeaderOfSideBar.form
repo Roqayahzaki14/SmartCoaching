@@ -67,7 +67,7 @@
           <Color blue="f1" green="f5" red="fa" type="rgb"/>
         </Property>
         <Property name="horizontalAlignment" type="int" value="0"/>
-        <Property name="text" type="java.lang.String" value="jLabel2"/>
+        <Property name="text" type="java.lang.String" value="Smart Coaching"/>
       </Properties>
     </Component>
     <Component class="javax.swing.JLabel" name="jLabel3">
@@ -79,7 +79,7 @@
           <Color blue="f1" green="f5" red="fa" type="rgb"/>
         </Property>
         <Property name="horizontalAlignment" type="int" value="0"/>
-        <Property name="text" type="java.lang.String" value="jLabel2"/>
+        <Property name="text" type="java.lang.String" value="Menu"/>
       </Properties>
     </Component>
   </SubComponents>
