@@ -10,7 +10,6 @@ import javaswingdev.drawer.EventDrawer;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import panelsOfCoachPage.DesignToolPanel;
-import panelsOfCoachPage.MarketPanel;
 import panelsOfCoachPage.MyPlansPanel;
 import panelsOfCoachPage.PersonalInfoPanel;
 import panelsOfCoachPage.StatisticsPanel;
@@ -34,13 +33,12 @@ public class CoachPage extends javax.swing.JFrame {
 
         CardLayout cardLayout = new CardLayout();
         contentPanel.setLayout(cardLayout);
-        
-        
         contentPanel.add(new PersonalInfoPanel(), "PersonalInfo");
         contentPanel.add(new StatisticsPanel(), "Statistics");
         contentPanel.add(new DesignToolPanel(), "DesignTool");
-        contentPanel.add(new MyPlansPanel(), "MyPlans");
-        contentPanel.add(new MarketPanel(), "Market");
+        contentPanel.add(new MyPlansPanel(), "Plans");
+
+
     
         //creating a controller that controls the opening and closing of a Drawer (side menu).
         drawer = Drawer.newDrawer(this)
@@ -52,7 +50,6 @@ public class CoachPage extends javax.swing.JFrame {
                 .addChild(new DrawerItem("Statistics").icon(new ImageIcon(getClass().getResource("/images/sideBarIcons/statisticsIcon.png"))).build())
                 .addChild(new DrawerItem("Design Tool").icon(new ImageIcon(getClass().getResource("/images/sideBarIcons/toolIcon.png"))).build())
                 .addChild(new DrawerItem("Plans").icon(new ImageIcon(getClass().getResource("/images/sideBarIcons/myPlansIcon.png"))).build())
-                .addChild(new DrawerItem("Market").icon(new ImageIcon(getClass().getResource("/images/sideBarIcons/shopIcon.png"))).build())
                 .addFooter(new DrawerItem("Logout").icon(new ImageIcon(getClass().getResource("/images/sideBarIcons/logoutIcon.png"))).build())
                 .event(new EventDrawer(){
             @Override
@@ -72,12 +69,20 @@ public class CoachPage extends javax.swing.JFrame {
                         break;
 
                     case 3:
-                            cardLayout.show(contentPanel, "MyPlans");
+                            cardLayout.show(contentPanel, "Plans");
                         break;
 
-                    case 4:
-                            cardLayout.show(contentPanel, "Market");
-                        break;
+                        
+                    case 4: 
+                        if (javax.swing.JOptionPane.showConfirmDialog(CoachPage.this,
+                                "Do you want to log out?", "Log out",
+                                javax.swing.JOptionPane.YES_NO_OPTION) == javax.swing.JOptionPane.YES_OPTION) {
+                            smartcoaching.logic.Session.setUser(null);   // forget the logged-in coach
+                            drawer.hide();
+                            new WelcomeFrame().setVisible(true);
+                            CoachPage.this.dispose();
+                        }
+                        return; 
     }
 
     drawer.hide();

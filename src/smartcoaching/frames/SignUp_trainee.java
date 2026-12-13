@@ -15,14 +15,14 @@ import java.awt.Color;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 
-public class login_trainee extends javax.swing.JFrame {
+public class SignUp_trainee extends javax.swing.JFrame {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(login_trainee.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(SignUp_trainee.class.getName());
 
     /**
      * Creates new form login_trainee
      */
-    public login_trainee() {
+    public SignUp_trainee() {
         initComponents();
         jLabel1.addComponentListener(new ComponentAdapter() {
             @Override
@@ -213,6 +213,7 @@ public class login_trainee extends javax.swing.JFrame {
         jLabel2.getAccessibleContext().setAccessibleName("background");
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
     private void jLabel2PropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_jLabel2PropertyChange
@@ -246,7 +247,7 @@ public class login_trainee extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new login_trainee().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new SignUp_trainee().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
